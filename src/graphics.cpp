@@ -202,7 +202,7 @@ namespace sgl
         }
     }
 
-    void drawPixel(
+    void setPixel(
         int x,
         int y,
         const Color& color

@@ -25,7 +25,7 @@ namespace sgl
 
     void clear(const Color& color);
 
-    void drawPixel(
+    void setPixel(
         int x,
         int y,
         const Color& color

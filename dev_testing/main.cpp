@@ -120,7 +120,7 @@ int main()
         {
             for (int x = 0; x < rectWidth; x++)
             {
-                sgl::drawPixel(
+                sgl::setPixel(
                     rectX + x,
                     rectY + y,
                     rectColor
@@ -139,7 +139,7 @@ int main()
         {
             for (int x = -4; x <= 4; x++)
             {
-                sgl::drawPixel(
+                sgl::setPixel(
                     mx + x,
                     my + y,
                     sgl::Color(255, 255, 255)
