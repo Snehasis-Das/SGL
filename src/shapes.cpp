@@ -1,4 +1,4 @@
-#include "sgl/2d/shapes.h"
+#include "sgl/2D/shapes.h"
 #include "sgl/math/constants.h"
 #include "sgl/core/graphics.h"
 

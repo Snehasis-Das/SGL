@@ -1,19 +1,18 @@
 #include <sgl/core/graphics.h>
 
 #include <sgl/2d/shapes.h>
+#include <sgl/2d/transform.h>
 
 #include <sgl/math/constants.h>
-#include <sgl/math/mat3.h>
-#include <sgl/math/vec2.h>
 
 #include <cmath>
 
 int main()
 {
     sgl::createWindow(
-        1000,
-        700,
-        "SGL 2D Test"
+        1280,
+        720,
+        "SGL Transform Demo"
     );
 
     float angle = 0.0f;
@@ -22,135 +21,265 @@ int main()
     {
         sgl::processEvents();
 
+        // =====================================
+        // Background
+        // =====================================
+
         sgl::clear(
             sgl::Color(
-                20,
-                20,
-                30
+                10,
+                10,
+                20
             )
         );
 
         // =====================================
-        // Rotation Matrix
+        // Animated Global Rotation
         // =====================================
 
-        float c =
-            std::cos(angle);
-
-        float s =
-            std::sin(angle);
-
-        sgl::Mat3 rotation =
-            sgl::Mat3::identity();
-
-        rotation.m[0][0] = c;
-        rotation.m[0][1] = -s;
-
-        rotation.m[1][0] = s;
-        rotation.m[1][1] = c;
+        angle += 0.001f;
 
         // =====================================
-        // Translate To Screen Center
+        // Central Flower Pattern
         // =====================================
 
-        sgl::Mat3 translation =
-            sgl::Mat3::identity();
-
-        translation.m[0][2] = 500.0f;
-        translation.m[1][2] = 350.0f;
-
-        // =====================================
-        // Final Transform
-        // =====================================
-
-        sgl::Mat3 transform =
-            translation * rotation;
-
-        // =====================================
-        // Rectangle
-        // =====================================
-
-        sgl::drawRect(
-            sgl::Vec2(-100, -60),
-            sgl::Vec2(200, 120),
-            sgl::Color(255, 80, 80),
-            true,
-            transform
-        );
-
-        // =====================================
-        // Triangle
-        // =====================================
-
-        sgl::drawTriangle(
-            sgl::Vec2(0, -120),
-            sgl::Vec2(120, 100),
-            sgl::Vec2(-120, 100),
-            sgl::Color(80, 255, 100),
-            true,
-            transform
-        );
-
-        // =====================================
-        // Circle
-        // =====================================
-
-        sgl::drawCircle(
-            sgl::Vec2(250, 0),
-            60.0f,
-            sgl::Color(80, 180, 255),
-            true,
-            transform
-        );
-
-        // =====================================
-        // Polygon
-        // =====================================
-
-        sgl::Vec2 polygon[] =
+        for (int i = 0; i < 24; i++)
         {
-            sgl::Vec2(-50, -80),
-            sgl::Vec2(60, -60),
-            sgl::Vec2(100, 20),
-            sgl::Vec2(40, 100),
-            sgl::Vec2(-70, 60)
-        };
+            float localAngle =
+                angle +
+                (
+                    i *
+                    sgl::TWO_PI /
+                    24.0f
+                );
 
-        sgl::drawPolygon(
-            polygon,
-            5,
-            sgl::Color(255, 220, 80),
-            true,
-            transform
-        );
+            // =================================
+            // Orbit Position
+            // =================================
+
+            float orbitRadius =
+                180.0f;
+
+            float orbitX =
+                std::cos(localAngle)
+                * orbitRadius;
+
+            float orbitY =
+                std::sin(localAngle)
+                * orbitRadius;
+
+            // =================================
+            // Transform
+            // =================================
+
+            sgl::Mat3 transform =
+                sgl::makeTRS(
+                    sgl::Vec2(
+                        640 + orbitX,
+                        360 + orbitY
+                    ),
+
+                    -localAngle * 2.0f,
+
+                    sgl::Vec2(
+                        1.0f,
+                        1.0f
+                    )
+                );
+
+            // =================================
+            // Animated Rectangle
+            // =================================
+
+            sgl::drawRect(
+                sgl::Vec2(
+                    -40,
+                    -15
+                ),
+
+                sgl::Vec2(
+                    80,
+                    30
+                ),
+
+                sgl::Color(
+                    255,
+                    120,
+                    180
+                ),
+
+                true,
+
+                transform
+            );
+
+            // =================================
+            // Inner Triangle
+            // =================================
+
+            sgl::drawTriangle(
+                sgl::Vec2(
+                    0,
+                    -25
+                ),
+
+                sgl::Vec2(
+                    20,
+                    15
+                ),
+
+                sgl::Vec2(
+                    -20,
+                    15
+                ),
+
+                sgl::Color(
+                    120,
+                    220,
+                    255
+                ),
+
+                true,
+
+                transform
+            );
+
+            // =================================
+            // Orbit Circle
+            // =================================
+
+            sgl::drawCircle(
+                sgl::Vec2(
+                    0,
+                    0
+                ),
+
+                10.0f,
+
+                sgl::Color(
+                    255,
+                    255,
+                    255
+                ),
+
+                true,
+
+                transform
+            );
+        }
 
         // =====================================
-        // Outline Shapes
+        // Central Rotating Polygon
         // =====================================
 
-        sgl::drawRect(
-            sgl::Vec2(-350, -80),
-            sgl::Vec2(140, 160),
-            sgl::Color(255, 255, 255),
-            false,
-            transform
-        );
+        {
+            sgl::Vec2 polygon[8];
 
-        sgl::drawCircle(
-            sgl::Vec2(-250, 0),
-            70,
-            sgl::Color(255, 255, 255),
-            false,
-            transform
-        );
+            for (int i = 0; i < 8; i++)
+            {
+                float a =
+                    (
+                        i *
+                        sgl::TWO_PI /
+                        8.0f
+                    );
+
+                float r =
+                    120.0f +
+                    std::sin(
+                        angle * 3.0f +
+                        a * 4.0f
+                    ) * 30.0f;
+
+                polygon[i] =
+                    sgl::Vec2(
+                        std::cos(a) * r,
+                        std::sin(a) * r
+                    );
+            }
+
+            sgl::Mat3 transform =
+                sgl::makeTRS(
+                    sgl::Vec2(
+                        640,
+                        360
+                    ),
+
+                    angle * 0.5f,
+
+                    sgl::Vec2(
+                        1.0f,
+                        1.0f
+                    )
+                );
+
+            sgl::drawPolygon(
+                polygon,
+                8,
+
+                sgl::Color(
+                    80,
+                    255,
+                    180
+                ),
+
+                true,
+
+                transform
+            );
+        }
+
+        // =====================================
+        // Rotating Outline Rings
+        // =====================================
+
+        for (int i = 0; i < 6; i++)
+        {
+            float radius =
+                80.0f +
+                i * 40.0f;
+
+            sgl::Mat3 transform =
+                sgl::makeTRS(
+                    sgl::Vec2(
+                        640,
+                        360
+                    ),
+
+                    -angle *
+                    (0.2f + i * 0.1f),
+
+                    sgl::Vec2(
+                        1.0f,
+                        1.0f
+                    )
+                );
+
+            sgl::drawCircle(
+                sgl::Vec2(
+                    0,
+                    0
+                ),
+
+                radius,
+
+                sgl::Color(
+                    255,
+                    255,
+                    255
+                ),
+
+                false,
+
+                transform
+            );
+        }
 
         // =====================================
         // Present
         // =====================================
 
         sgl::present();
-
-        angle += 0.001f;
     }
 
     sgl::destroyWindow();
