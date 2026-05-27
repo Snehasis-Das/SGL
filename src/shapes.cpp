@@ -158,8 +158,8 @@ namespace sgl
         )
         {
             rasterHorizontalLine(
-                (int)curX1,
-                (int)curX2,
+                (int)std::round(curX1),
+                (int)std::round(curX2),
                 y,
                 color
             );
@@ -194,8 +194,8 @@ namespace sgl
         )
         {
             rasterHorizontalLine(
-                (int)curX1,
-                (int)curX2,
+                (int)std::round(curX1),
+                (int)std::round(curX2),
                 y,
                 color
             );
@@ -318,10 +318,12 @@ namespace sgl
             );
 
         rasterLine(
-            (int)p1.x,
-            (int)p1.y,
-            (int)p2.x,
-            (int)p2.y,
+            (int)std::round(p1.x),
+            (int)std::round(p1.y),
+
+            (int)std::round(p2.x),
+            (int)std::round(p2.y),
+
             color
         );
     }
@@ -500,26 +502,32 @@ namespace sgl
         if (!filled)
         {
             rasterLine(
-                (int)tp1.x,
-                (int)tp1.y,
-                (int)tp2.x,
-                (int)tp2.y,
+                (int)std::round(tp1.x),
+                (int)std::round(tp1.y),
+
+                (int)std::round(tp2.x),
+                (int)std::round(tp2.y),
+
                 color
             );
 
             rasterLine(
-                (int)tp2.x,
-                (int)tp2.y,
-                (int)tp3.x,
-                (int)tp3.y,
+                (int)std::round(tp2.x),
+                (int)std::round(tp2.y),
+
+                (int)std::round(tp3.x),
+                (int)std::round(tp3.y),
+
                 color
             );
 
             rasterLine(
-                (int)tp3.x,
-                (int)tp3.y,
-                (int)tp1.x,
-                (int)tp1.y,
+                (int)std::round(tp3.x),
+                (int)std::round(tp3.y),
+
+                (int)std::round(tp1.x),
+                (int)std::round(tp1.y),
+
                 color
             );
 
