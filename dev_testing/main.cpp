@@ -1,157 +1,156 @@
 #include <sgl/core/graphics.h>
 
-#include <sgl/input/keyboard.h>
-#include <sgl/input/keycodes.h>
-#include <sgl/input/mouse.h>
+#include <sgl/2d/shapes.h>
+
+#include <sgl/math/constants.h>
+#include <sgl/math/mat3.h>
+#include <sgl/math/vec2.h>
+
+#include <cmath>
 
 int main()
 {
-    const int windowWidth  = 800;
-    const int windowHeight = 600;
+    sgl::createWindow(
+        1000,
+        700,
+        "SGL 2D Test"
+    );
 
-    if (!sgl::createWindow(
-        windowWidth,
-        windowHeight,
-        "SGL Input Test"
-    ))
-    {
-        return -1;
-    }
-
-    int rectX = 350;
-    int rectY = 250;
-
-    int rectWidth  = 100;
-    int rectHeight = 100;
-
-    int speed = 4;
+    float angle = 0.0f;
 
     while (sgl::running())
     {
         sgl::processEvents();
 
-        // =========================
-        // Keyboard Movement
-        // =========================
-
-        if (sgl::isKeyDown(sgl::KEY_LEFT))
-        {
-            rectX -= speed;
-        }
-
-        if (sgl::isKeyDown(sgl::KEY_RIGHT))
-        {
-            rectX += speed;
-        }
-
-        if (sgl::isKeyDown(sgl::KEY_UP))
-        {
-            rectY -= speed;
-        }
-
-        if (sgl::isKeyDown(sgl::KEY_DOWN))
-        {
-            rectY += speed;
-        }
- 
-        // =========================
-        // Border Collision
-        // =========================
-
-        if (rectX < 0)
-        {
-            rectX = 0;
-        }
-
-        if (rectY < 0)
-        {
-            rectY = 0;
-        }
-
-        if (rectX + rectWidth > windowWidth)
-        {
-            rectX = windowWidth - rectWidth;
-        }
-
-        if (rectY + rectHeight > windowHeight)
-        {
-            rectY = windowHeight - rectHeight;
-        }
-
-        // =========================
-        // Background Color
-        // =========================
-
         sgl::clear(
-            sgl::Color(25, 25, 35)
+            sgl::Color(
+                20,
+                20,
+                30
+            )
         );
 
-        // =========================
-        // Rectangle Color
-        // =========================
+        // =====================================
+        // Rotation Matrix
+        // =====================================
 
-        sgl::Color rectColor(
-            255,
-            120,
-            40
+        float c =
+            std::cos(angle);
+
+        float s =
+            std::sin(angle);
+
+        sgl::Mat3 rotation =
+            sgl::Mat3::identity();
+
+        rotation.m[0][0] = c;
+        rotation.m[0][1] = -s;
+
+        rotation.m[1][0] = s;
+        rotation.m[1][1] = c;
+
+        // =====================================
+        // Translate To Screen Center
+        // =====================================
+
+        sgl::Mat3 translation =
+            sgl::Mat3::identity();
+
+        translation.m[0][2] = 500.0f;
+        translation.m[1][2] = 350.0f;
+
+        // =====================================
+        // Final Transform
+        // =====================================
+
+        sgl::Mat3 transform =
+            translation * rotation;
+
+        // =====================================
+        // Rectangle
+        // =====================================
+
+        sgl::drawRect(
+            sgl::Vec2(-100, -60),
+            sgl::Vec2(200, 120),
+            sgl::Color(255, 80, 80),
+            true,
+            transform
         );
 
-        // Change color when space pressed
+        // =====================================
+        // Triangle
+        // =====================================
 
-        if (sgl::isKeyDown(sgl::KEY_SPACE))
+        sgl::drawTriangle(
+            sgl::Vec2(0, -120),
+            sgl::Vec2(120, 100),
+            sgl::Vec2(-120, 100),
+            sgl::Color(80, 255, 100),
+            true,
+            transform
+        );
+
+        // =====================================
+        // Circle
+        // =====================================
+
+        sgl::drawCircle(
+            sgl::Vec2(250, 0),
+            60.0f,
+            sgl::Color(80, 180, 255),
+            true,
+            transform
+        );
+
+        // =====================================
+        // Polygon
+        // =====================================
+
+        sgl::Vec2 polygon[] =
         {
-            rectColor =
-                sgl::Color(50, 220, 100);
-        }
+            sgl::Vec2(-50, -80),
+            sgl::Vec2(60, -60),
+            sgl::Vec2(100, 20),
+            sgl::Vec2(40, 100),
+            sgl::Vec2(-70, 60)
+        };
 
-        // Change color when mouse held
+        sgl::drawPolygon(
+            polygon,
+            5,
+            sgl::Color(255, 220, 80),
+            true,
+            transform
+        );
 
-        if (sgl::isMouseDown(sgl::MOUSE_LEFT))
-        {
-            rectColor =
-                sgl::Color(220, 50, 50);
-        }
+        // =====================================
+        // Outline Shapes
+        // =====================================
 
-        // =========================
-        // Draw Rectangle
-        // =========================
+        sgl::drawRect(
+            sgl::Vec2(-350, -80),
+            sgl::Vec2(140, 160),
+            sgl::Color(255, 255, 255),
+            false,
+            transform
+        );
 
-        for (int y = 0; y < rectHeight; y++)
-        {
-            for (int x = 0; x < rectWidth; x++)
-            {
-                sgl::setPixel(
-                    rectX + x,
-                    rectY + y,
-                    rectColor
-                );
-            }
-        }
+        sgl::drawCircle(
+            sgl::Vec2(-250, 0),
+            70,
+            sgl::Color(255, 255, 255),
+            false,
+            transform
+        );
 
-        // =========================
-        // Mouse Cursor Pixel
-        // =========================
-
-        int mx = sgl::mouseX();
-        int my = sgl::mouseY();
-
-        for (int y = -4; y <= 4; y++)
-        {
-            for (int x = -4; x <= 4; x++)
-            {
-                sgl::setPixel(
-                    mx + x,
-                    my + y,
-                    sgl::Color(255, 255, 255)
-                );
-            }
-        }
-
-        // =========================
-        // Present Frame
-        // =========================
+        // =====================================
+        // Present
+        // =====================================
 
         sgl::present();
+
+        angle += 0.001f;
     }
 
     sgl::destroyWindow();
