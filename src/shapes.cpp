@@ -148,24 +148,37 @@ namespace sgl
             (v3.x - v1.x) /
             (v3.y - v1.y);
 
-        float curX1 = v1.x;
-        float curX2 = v1.x;
+        int startY =
+            (int)std::round(v1.y);
+
+        int endY =
+            (int)std::round(v2.y);
 
         for (
-            int y = (int)v1.y;
-            y <= (int)v2.y;
+            int y = startY;
+            y <= endY;
             y++
         )
         {
+            float fy =
+                (float)y;
+
+            float curX1 =
+                v1.x +
+                (fy - v1.y)
+                * invSlope1;
+
+            float curX2 =
+                v1.x +
+                (fy - v1.y)
+                * invSlope2;
+
             rasterHorizontalLine(
                 (int)std::round(curX1),
                 (int)std::round(curX2),
                 y,
                 color
             );
-
-            curX1 += invSlope1;
-            curX2 += invSlope2;
         }
     }
 
@@ -184,24 +197,37 @@ namespace sgl
             (v3.x - v2.x) /
             (v3.y - v2.y);
 
-        float curX1 = v3.x;
-        float curX2 = v3.x;
+        int startY =
+            (int)std::round(v1.y);
+
+        int endY =
+            (int)std::round(v3.y);
 
         for (
-            int y = (int)v3.y;
-            y >= (int)v1.y;
-            y--
+            int y = startY;
+            y <= endY;
+            y++
         )
         {
+            float fy =
+                (float)y;
+
+            float curX1 =
+                v1.x +
+                (fy - v1.y)
+                * invSlope1;
+
+            float curX2 =
+                v2.x +
+                (fy - v2.y)
+                * invSlope2;
+
             rasterHorizontalLine(
                 (int)std::round(curX1),
                 (int)std::round(curX2),
                 y,
                 color
             );
-
-            curX1 -= invSlope1;
-            curX2 -= invSlope2;
         }
     }
 
