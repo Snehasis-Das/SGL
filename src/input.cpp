@@ -1,27 +1,49 @@
 #include "internal.h"
+#include <sgl/input/keyboard.h>
 
 namespace sgl
 {
     InputState g_input = {};
 
-    bool isKeyDown(int key)
-    {
-        return g_input.keys[key];
-    }
+    // =====================================
+    // Keyboard
+    // =====================================
 
-    bool isKeyPressed(int key)
+    bool isKeyDown(Key key)
     {
         return
-            g_input.keys[key] &&
-            !g_input.previousKeys[key];
+            g_input.keys[
+                static_cast<int>(key)
+            ];
     }
 
-    bool isKeyReleased(int key)
+    bool isKeyPressed(Key key)
     {
         return
-            !g_input.keys[key] &&
-            g_input.previousKeys[key];
+            g_input.keys[
+                static_cast<int>(key)
+            ]
+            &&
+            !g_input.previousKeys[
+                static_cast<int>(key)
+            ];
     }
+
+    bool isKeyReleased(Key key)
+    {
+        return
+            !g_input.keys[
+                static_cast<int>(key)
+            ]
+            &&
+            g_input.previousKeys[
+                static_cast<int>(key)
+            ];
+    }
+
+    // =====================================
+    // Mouse Position
+    // =====================================
 
     int mouseX()
     {
@@ -33,22 +55,45 @@ namespace sgl
         return g_input.mouseY;
     }
 
-    bool isMouseDown(int button)
-    {
-        return g_input.mouseButtons[button];
-    }
+    // =====================================
+    // Mouse Buttons
+    // =====================================
 
-    bool isMousePressed(int button)
+    bool isMouseDown(
+        MouseButton button
+    )
     {
         return
-            g_input.mouseButtons[button] &&
-            !g_input.previousMouseButtons[button];
+            g_input.mouseButtons[
+                static_cast<int>(button)
+            ];
     }
 
-    bool isMouseReleased(int button)
+    bool isMousePressed(
+        MouseButton button
+    )
     {
         return
-            !g_input.mouseButtons[button] &&
-            g_input.previousMouseButtons[button];
+            g_input.mouseButtons[
+                static_cast<int>(button)
+            ]
+            &&
+            !g_input.previousMouseButtons[
+                static_cast<int>(button)
+            ];
+    }
+
+    bool isMouseReleased(
+        MouseButton button
+    )
+    {
+        return
+            !g_input.mouseButtons[
+                static_cast<int>(button)
+            ]
+            &&
+            g_input.previousMouseButtons[
+                static_cast<int>(button)
+            ];
     }
 }

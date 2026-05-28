@@ -1,10 +1,12 @@
 #pragma once
 
+#include <sgl/input/keycodes.h>
+
 namespace sgl
 {
-    bool isKeyDown(int key);
+    bool isKeyDown(Key key);
 
-    bool isKeyPressed(int key);
+    bool isKeyPressed(Key key);
 
-    bool isKeyReleased(int key);
+    bool isKeyReleased(Key key);
 }

@@ -1,6 +1,7 @@
 #include "sgl/2D/shapes.h"
 #include "sgl/math/constants.h"
 #include "sgl/core/graphics.h"
+#include "sgl/math/mathutils.h"
 
 #include <cmath>
 #include <algorithm>
@@ -17,6 +18,92 @@ namespace sgl
     )
     {
         return transform * point;
+    }
+
+    struct Vertex2D
+    {
+        Vec2 position;
+        Vec2 uv;
+    };
+
+    static Color sampleSprite(
+        const Sprite& sprite,
+        float u,
+        float v
+    )
+    {
+        // =========================
+        // Clamp UVs
+        // =========================
+
+        u = sgl::clamp(
+            u,
+            0.0f,
+            1.0f
+        );
+
+        v = sgl::clamp(
+            v,
+            0.0f,
+            1.0f
+        );
+
+        // =========================
+        // Convert To Pixel Space
+        // =========================
+
+        int x =
+            (int)(
+                u *
+                (sprite.getWidth() - 1)
+            );
+
+        int y =
+            (int)(
+                v *
+                (sprite.getHeight() - 1)
+            );
+
+        return sprite.getPixel(x, y);
+    }
+
+    static Vertex2D lerpVertex(
+        const Vertex2D& a,
+        const Vertex2D& b,
+        float t
+    )
+    {
+        Vertex2D result;
+
+        result.position.x =
+            sgl::lerp(
+                a.position.x,
+                b.position.x,
+                t
+            );
+
+        result.position.y =
+            sgl::lerp(
+                a.position.y,
+                b.position.y,
+                t
+            );
+
+        result.uv.x =
+            sgl::lerp(
+                a.uv.x,
+                b.uv.x,
+                t
+            );
+
+        result.uv.y =
+            sgl::lerp(
+                a.uv.y,
+                b.uv.y,
+                t
+            );
+
+        return result;
     }
 
     // =========================================
@@ -71,6 +158,98 @@ namespace sgl
         for (int x = x1; x <= x2; x++)
         {
             setPixelUnsafe(
+                x,
+                y,
+                color
+            );
+        }
+    }
+
+    static void rasterHorizontalLineTextured(
+        int x1,
+        int x2,
+        int y,
+
+        Vec2 uv1,
+        Vec2 uv2,
+
+        const Sprite& sprite
+    )
+    {
+        if (x1 > x2)
+        {
+            std::swap(x1, x2);
+            std::swap(uv1, uv2);
+        }
+
+        int dx =
+            x2 - x1;
+
+        if (dx == 0)
+        {
+            Color color =
+                sampleSprite(
+                    sprite,
+                    uv1.x,
+                    uv1.y
+                );
+
+            if (color.a > 0)
+            {
+                setPixel(
+                    x1,
+                    y,
+                    color
+                );
+            }
+
+            return;
+        }
+
+        for (
+            int x = x1;
+            x <= x2;
+            x++
+        )
+        {
+            float t =
+                (float)(x - x1)
+                /
+                (float)dx;
+
+            Vec2 uv;
+
+            uv.x =
+                sgl::lerp(
+                    uv1.x,
+                    uv2.x,
+                    t
+                );
+
+            uv.y =
+                sgl::lerp(
+                    uv1.y,
+                    uv2.y,
+                    t
+                );
+
+            Color color =
+                sampleSprite(
+                    sprite,
+                    uv.x,
+                    uv.y
+                );
+
+            // =====================
+            // Alpha Discard
+            // =====================
+
+            if (color.a == 0)
+            {
+                continue;
+            }
+
+            setPixel(
                 x,
                 y,
                 color
@@ -317,6 +496,340 @@ namespace sgl
             v4,
             v3,
             color
+        );
+    }
+
+    static void rasterFlatBottomTriangleTextured(
+        Vertex2D v1,
+        Vertex2D v2,
+        Vertex2D v3,
+
+        const Sprite& sprite
+    )
+    {
+        float invSlope1 =
+            (v2.position.x - v1.position.x)
+            /
+            (v2.position.y - v1.position.y);
+
+        float invSlope2 =
+            (v3.position.x - v1.position.x)
+            /
+            (v3.position.y - v1.position.y);
+
+        int startY =
+            (int)std::round(
+                v1.position.y
+            );
+
+        int endY =
+            (int)std::round(
+                v2.position.y
+            );
+
+        for (
+            int y = startY;
+            y <= endY;
+            y++
+        )
+        {
+            float fy =
+                (float)y;
+
+            float t1 =
+                (fy - v1.position.y)
+                /
+                (v2.position.y - v1.position.y);
+
+            float t2 =
+                (fy - v1.position.y)
+                /
+                (v3.position.y - v1.position.y);
+
+            float curX1 =
+                v1.position.x +
+                (
+                    fy - v1.position.y
+                ) * invSlope1;
+
+            float curX2 =
+                v1.position.x +
+                (
+                    fy - v1.position.y
+                ) * invSlope2;
+
+            Vec2 uvA;
+            uvA.x =
+                sgl::lerp(
+                    v1.uv.x,
+                    v2.uv.x,
+                    t1
+                );
+
+            uvA.y =
+                sgl::lerp(
+                    v1.uv.y,
+                    v2.uv.y,
+                    t1
+                );
+
+            Vec2 uvB;
+            uvB.x =
+                sgl::lerp(
+                    v1.uv.x,
+                    v3.uv.x,
+                    t2
+                );
+
+            uvB.y =
+                sgl::lerp(
+                    v1.uv.y,
+                    v3.uv.y,
+                    t2
+                );
+
+            rasterHorizontalLineTextured(
+                (int)std::round(curX1),
+                (int)std::round(curX2),
+                y,
+
+                uvA,
+                uvB,
+
+                sprite
+            );
+        }
+    }
+
+    static void rasterFlatTopTriangleTextured(
+        Vertex2D v1,
+        Vertex2D v2,
+        Vertex2D v3,
+
+        const Sprite& sprite
+    )
+    {
+        float invSlope1 =
+            (v3.position.x - v1.position.x)
+            /
+            (v3.position.y - v1.position.y);
+
+        float invSlope2 =
+            (v3.position.x - v2.position.x)
+            /
+            (v3.position.y - v2.position.y);
+
+        int startY =
+            (int)std::round(
+                v1.position.y
+            );
+
+        int endY =
+            (int)std::round(
+                v3.position.y
+            );
+
+        for (
+            int y = startY;
+            y <= endY;
+            y++
+        )
+        {
+            float fy =
+                (float)y;
+
+            float t1 =
+                (fy - v1.position.y)
+                /
+                (v3.position.y - v1.position.y);
+
+            float t2 =
+                (fy - v2.position.y)
+                /
+                (v3.position.y - v2.position.y);
+
+            float curX1 =
+                v1.position.x +
+                (
+                    fy - v1.position.y
+                ) * invSlope1;
+
+            float curX2 =
+                v2.position.x +
+                (
+                    fy - v2.position.y
+                ) * invSlope2;
+
+            Vec2 uvA;
+            uvA.x =
+                sgl::lerp(
+                    v1.uv.x,
+                    v3.uv.x,
+                    t1
+                );
+
+            uvA.y =
+                sgl::lerp(
+                    v1.uv.y,
+                    v3.uv.y,
+                    t1
+                );
+
+            Vec2 uvB;
+            uvB.x =
+                sgl::lerp(
+                    v2.uv.x,
+                    v3.uv.x,
+                    t2
+                );
+
+            uvB.y =
+                sgl::lerp(
+                    v2.uv.y,
+                    v3.uv.y,
+                    t2
+                );
+
+            rasterHorizontalLineTextured(
+                (int)std::round(curX1),
+                (int)std::round(curX2),
+                y,
+
+                uvA,
+                uvB,
+
+                sprite
+            );
+        }
+    }
+
+    static void rasterTriangleTextured(
+        Vertex2D v1,
+        Vertex2D v2,
+        Vertex2D v3,
+
+        const Sprite& sprite
+    )
+    {
+        // ====================================
+        // Sort Vertices By Y
+        // ====================================
+
+        if (
+            v2.position.y <
+            v1.position.y
+        )
+        {
+            std::swap(v1, v2);
+        }
+
+        if (
+            v3.position.y <
+            v1.position.y
+        )
+        {
+            std::swap(v1, v3);
+        }
+
+        if (
+            v3.position.y <
+            v2.position.y
+        )
+        {
+            std::swap(v2, v3);
+        }
+
+        // ====================================
+        // Flat Bottom Triangle
+        // ====================================
+
+        if (
+            (int)std::round(
+                v2.position.y
+            )
+            ==
+            (int)std::round(
+                v3.position.y
+            )
+        )
+        {
+            rasterFlatBottomTriangleTextured(
+                v1,
+                v2,
+                v3,
+
+                sprite
+            );
+
+            return;
+        }
+
+        // ====================================
+        // Flat Top Triangle
+        // ====================================
+
+        if (
+            (int)std::round(
+                v1.position.y
+            )
+            ==
+            (int)std::round(
+                v2.position.y
+            )
+        )
+        {
+            rasterFlatTopTriangleTextured(
+                v1,
+                v2,
+                v3,
+
+                sprite
+            );
+
+            return;
+        }
+
+        // ====================================
+        // General Triangle
+        // Split Into Two
+        // ====================================
+
+        float t =
+            (
+                v2.position.y -
+                v1.position.y
+            )
+            /
+            (
+                v3.position.y -
+                v1.position.y
+            );
+
+        Vertex2D splitVertex =
+            lerpVertex(
+                v1,
+                v3,
+                t
+            );
+
+        // ====================================
+        // Rasterize Both Halves
+        // ====================================
+
+        rasterFlatBottomTriangleTextured(
+            v1,
+            v2,
+            splitVertex,
+
+            sprite
+        );
+
+        rasterFlatTopTriangleTextured(
+            v2,
+            splitVertex,
+            v3,
+
+            sprite
         );
     }
 
@@ -632,5 +1145,184 @@ namespace sgl
                 transform
             );
         }
+    }
+
+    void drawTriangle(
+        const Vec2& p1,
+        const Vec2& p2,
+        const Vec2& p3,
+
+        const Vec2& uv1,
+        const Vec2& uv2,
+        const Vec2& uv3,
+
+        const Sprite& sprite,
+
+        const Mat3& transform
+    )
+    {
+        // ====================================
+        // Build Vertices
+        // ====================================
+
+        Vertex2D v1;
+        v1.position =
+            transform * p1;
+        v1.uv =
+            uv1;
+
+        Vertex2D v2;
+        v2.position =
+            transform * p2;
+        v2.uv =
+            uv2;
+
+        Vertex2D v3;
+        v3.position =
+            transform * p3;
+        v3.uv =
+            uv3;
+
+        // ====================================
+        // Rasterize
+        // ====================================
+
+        rasterTriangleTextured(
+            v1,
+            v2,
+            v3,
+            sprite
+        );
+    }
+
+    // ============================================
+    // Textured Rect
+    // Full Texture
+    // ============================================
+
+    void drawRect(
+        const Vec2& position,
+        const Vec2& size,
+
+        const Sprite& sprite,
+
+        const Mat3& transform
+    )
+    {
+        // ====================================
+        // Default UVs
+        // ====================================
+
+        drawRect(
+            position,
+            size,
+
+            sprite,
+
+            Vec2(0.0f, 0.0f),
+            Vec2(1.0f, 1.0f),
+
+            transform
+        );
+    }
+
+    // ============================================
+    // Textured Rect
+    // UV Region
+    // ============================================
+
+    void drawRect(
+        const Vec2& position,
+        const Vec2& size,
+
+        const Sprite& sprite,
+
+        const Vec2& uvMin,
+        const Vec2& uvMax,
+
+        const Mat3& transform
+    )
+    {
+        // ====================================
+        // Build Rectangle Corners
+        // ====================================
+
+        Vec2 p1 =
+            position;
+
+        Vec2 p2(
+            position.x + size.x,
+            position.y
+        );
+
+        Vec2 p3(
+            position.x + size.x,
+            position.y + size.y
+        );
+
+        Vec2 p4(
+            position.x,
+            position.y + size.y
+        );
+
+        // ====================================
+        // UV Coordinates
+        // ====================================
+
+        Vec2 uv1(
+            uvMin.x,
+            uvMin.y
+        );
+
+        Vec2 uv2(
+            uvMax.x,
+            uvMin.y
+        );
+
+        Vec2 uv3(
+            uvMax.x,
+            uvMax.y
+        );
+
+        Vec2 uv4(
+            uvMin.x,
+            uvMax.y
+        );
+
+        // ====================================
+        // Triangle 1
+        // ====================================
+
+        drawTriangle(
+            p1,
+            p2,
+            p3,
+
+            uv1,
+            uv2,
+            uv3,
+
+            sprite,
+
+            transform
+        );
+
+        // ====================================
+        // Triangle 2
+        // ====================================
+
+        drawTriangle(
+            p1,
+            p3,
+            p4,
+
+            uv1,
+            uv3,
+            uv4,
+
+            sprite,
+
+            transform
+        );
     }
 }
