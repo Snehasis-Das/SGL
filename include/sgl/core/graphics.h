@@ -17,6 +17,7 @@ namespace sgl
     bool running();
     int getWidth();
     int getHeight();
+    float getTime();
 
     bool inBounds(
         int x,
@@ -35,6 +36,11 @@ namespace sgl
         int x,
         int y,
         const Color& color
+    );
+
+    Color getPixel(
+        int x,
+        int y
     );
 
     void present();

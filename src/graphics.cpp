@@ -169,6 +169,33 @@ namespace sgl
         return g_renderer.height;
     }
 
+    float getTime()
+    {
+        static LARGE_INTEGER frequency =
+            []()
+            {
+                LARGE_INTEGER freq;
+                QueryPerformanceFrequency(
+                    &freq
+                );
+
+                return freq;
+            }();
+
+        LARGE_INTEGER counter;
+
+        QueryPerformanceCounter(
+            &counter
+        );
+
+        return
+            (float)(
+                (double)counter.QuadPart
+                /
+                (double)frequency.QuadPart
+            );
+    }
+
     bool inBounds(
         int x,
         int y
@@ -287,6 +314,41 @@ namespace sgl
                 b,
                 a
             );
+    }
+
+    Color getPixel(
+        int x,
+        int y
+    )
+    {
+        // ====================================
+        // Bounds Check
+        // ====================================
+
+        if (
+            x < 0
+            ||
+            y < 0
+            ||
+            x >= g_renderer.width
+            ||
+            y >= g_renderer.height
+        )
+        {
+            return Color();
+        }
+
+        uint32_t* pixels =
+            (uint32_t*)g_renderer.memory;
+
+        uint32_t packed =
+            pixels[
+                y * g_renderer.width + x
+            ];
+
+        return unpackColor(
+            packed
+        );
     }
 
     void present()
