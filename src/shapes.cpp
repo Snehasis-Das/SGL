@@ -1346,4 +1346,146 @@ namespace sgl
             transform
         );
     }
+
+    // ============================================
+    // Textured Circle
+    // ============================================
+
+    void drawCircle(
+        const Vec2& center,
+        float radius,
+
+        const Sprite& sprite,
+
+        const Mat3& transform
+    )
+    {
+        constexpr int segmentCount = 64;
+
+        Vec2 points[segmentCount];
+        Vec2 uvs[segmentCount];
+
+        // ====================================
+        // Generate Circle Points + UVs
+        // ====================================
+
+        for (
+            int i = 0;
+            i < segmentCount;
+            i++
+        )
+        {
+            float angle =
+                (
+                    (float)i
+                    /
+                    (float)segmentCount
+                )
+                *
+                TWO_PI;
+
+            float cosA =
+                std::cos(angle);
+
+            float sinA =
+                std::sin(angle);
+
+            // ================================
+            // Position
+            // ================================
+
+            points[i] =
+                Vec2(
+                    center.x
+                    +
+                    cosA * radius,
+
+                    center.y
+                    +
+                    sinA * radius
+                );
+
+            // ================================
+            // UV Mapping
+            // ================================
+
+            uvs[i] =
+                Vec2(
+                    0.5f + 0.5f * cosA,
+                    0.5f + 0.5f * sinA
+                );
+        }
+
+        // ====================================
+        // Render
+        // ====================================
+
+        drawPolygon(
+            points,
+            uvs,
+
+            segmentCount,
+
+            sprite,
+
+            transform
+        );
+    }
+
+    // ============================================
+    // Textured Polygon
+    // Convex Polygon Only
+    // ============================================
+
+    void drawPolygon(
+        const Vec2* points,
+        const Vec2* uvs,
+
+        int pointCount,
+
+        const Sprite& sprite,
+
+        const Mat3& transform
+    )
+    {
+        // ====================================
+        // Safety
+        // ====================================
+
+        if (
+            points == nullptr
+            ||
+            uvs == nullptr
+            ||
+            pointCount < 3
+        )
+        {
+            return;
+        }
+
+        // ====================================
+        // Triangle Fan
+        // ====================================
+
+        for (
+            int i = 1;
+            i < pointCount - 1;
+            i++
+        )
+        {
+            drawTriangle(
+                points[0],
+                points[i],
+                points[i + 1],
+
+                uvs[0],
+                uvs[i],
+                uvs[i + 1],
+
+                sprite,
+
+                transform
+            );
+        }
+    }
 }

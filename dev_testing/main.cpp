@@ -1,6 +1,7 @@
 #include <sgl/core/graphics.h>
-
+#include <sgl/input/keyboard.h>
 #include <sgl/2d/shapes.h>
+#include <sgl/2d/sprite.h>
 #include <sgl/2d/text.h>
 #include <sgl/2d/transform.h>
 
@@ -13,14 +14,14 @@ int main()
     // =====================================
 
     sgl::createWindow(
-        1400,
+        1600,
         900,
-        "SGL Bitmap Font Test"
+        "SGL Game UI Demo"
     );
 
     // =====================================
     // Character Map
-    // MUST match atlas order exactly
+    // Must match your font atlas
     // =====================================
 
     std::string characterMap =
@@ -32,8 +33,20 @@ int main()
         "pqrstuvwxyz{|}~";
 
     // =====================================
-    // Load Font
+    // Assets
     // =====================================
+
+    sgl::Sprite background(
+        "C:/Users/sneha/Downloads/background.jpeg"
+    );
+
+    sgl::Sprite logo(
+        "C:/Users/sneha/Downloads/game_logo.png"
+    );
+
+    sgl::Sprite particle(
+        "C:/Users/sneha/Downloads/particle.png"
+    );
 
     sgl::BitmapFont font(
         "C:/Users/sneha/Desktop/MyDocuments/Pictures/font_atlas.png",
@@ -42,7 +55,19 @@ int main()
         characterMap
     );
 
-    if (!font.isValid())
+    // =====================================
+    // Safety
+    // =====================================
+
+    if (
+        !background.isValid()
+        ||
+        !logo.isValid()
+        ||
+        !particle.isValid()
+        ||
+        !font.isValid()
+    )
     {
         return -1;
     }
@@ -59,163 +84,68 @@ int main()
             sgl::getTime();
 
         // =================================
-        // Background
+        // Clear
         // =================================
 
         sgl::clear(
             sgl::Color(
-                20,
-                22,
+                15,
+                18,
                 28
             )
         );
 
         // =================================
-        // Grid
+        // Background
         // =================================
 
-        for (int x = 0; x < 1400; x += 50)
-        {
-            sgl::drawLine(
-                sgl::Vec2(
-                    (float)x,
-                    0
-                ),
-
-                sgl::Vec2(
-                    (float)x,
-                    900
-                ),
-
-                sgl::Color(
-                    35,
-                    35,
-                    45
-                )
-            );
-        }
-
-        for (int y = 0; y < 900; y += 50)
-        {
-            sgl::drawLine(
-                sgl::Vec2(
-                    0,
-                    (float)y
-                ),
-
-                sgl::Vec2(
-                    1400,
-                    (float)y
-                ),
-
-                sgl::Color(
-                    35,
-                    35,
-                    45
-                )
-            );
-        }
-
-        // =================================
-        // Normal Text
-        // =================================
-
-        sgl::drawText(
-            "Simple Graphics Library",
-
+        sgl::drawRect(
             sgl::Vec2(
-                80,
-                80
+                0,
+                0
             ),
 
-            font
-        );
-
-        sgl::drawText(
-            "Bitmap Font Rendering",
-
             sgl::Vec2(
-                80,
-                130
+                1600,
+                900
             ),
 
-            font
+            background
         );
 
         // =================================
-        // Multiline
+        // Floating Particles
         // =================================
 
-        sgl::drawText(
-            "Sprites\n"
-            "Transforms\n"
-            "Alpha Blending\n"
-            "Text Rendering",
-
-            sgl::Vec2(
-                80,
-                230
-            ),
-
-            font
-        );
-
-        // =================================
-        // Rotating Text
-        // =================================
-
-        sgl::Mat3 rotateTransform =
-            sgl::makeTRS(
-                sgl::Vec2(
-                    700,
-                    450
-                ),
-
-                time,
-
-                sgl::Vec2(
-                    2.0f,
-                    2.0f
-                )
-            );
-
-        sgl::drawText(
-            "ROTATING TEXT",
-
-            sgl::Vec2(
-                -140,
-                -10
-            ),
-
-            font,
-
-            rotateTransform
-        );
-
-        // =================================
-        // Orbiting Labels
-        // =================================
-
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < 25; i++)
         {
             float angle =
-                time
+                time * 0.2f
                 +
-                i * 0.8f;
+                i * 0.5f;
 
             float px =
-                700
+                800
                 +
                 std::cos(angle)
-                * 250.0f;
+                * (300 + i * 8);
 
             float py =
                 450
                 +
-                std::sin(angle)
-                * 250.0f;
+                std::sin(angle * 1.4f)
+                * (180 + i * 5);
 
-            sgl::Mat3 orbitTransform =
+            float scale =
+                0.5f
+                +
+                std::sin(
+                    time * 2.0f
+                    +
+                    i
+                ) * 0.2f;
+
+            sgl::Mat3 particleTransform =
                 sgl::makeTRS(
                     sgl::Vec2(
                         px,
@@ -225,104 +155,287 @@ int main()
                     angle,
 
                     sgl::Vec2(
-                        1.0f,
-                        1.0f
+                        scale,
+                        scale
                     )
                 );
 
-            sgl::drawText(
-                "SGL",
-
+            sgl::drawRect(
                 sgl::Vec2(
-                    -30,
-                    -10
+                    -16,
+                    -16
                 ),
 
-                font,
+                sgl::Vec2(
+                    32,
+                    32
+                ),
 
-                orbitTransform
+                particle,
+
+                particleTransform
             );
         }
 
         // =================================
-        // Pulsing Text
+        // Glassmorphism Panel
         // =================================
 
-        float scale =
-            1.5f
+        float pulse =
+            1.0f
             +
             std::sin(
-                time * 3.0f
-            ) * 0.5f;
+                time * 2.0f
+            ) * 0.015f;
 
-        sgl::Mat3 pulseTransform =
+        sgl::Mat3 panelTransform =
             sgl::makeTRS(
                 sgl::Vec2(
-                    980,
-                    700
+                    800,
+                    450
                 ),
 
                 std::sin(
-                    time
-                ) * 0.2f,
+                    time * 0.5f
+                ) * 0.01f,
 
                 sgl::Vec2(
-                    scale,
-                    scale
+                    pulse,
+                    pulse
                 )
             );
 
-        sgl::drawText(
-            "HELLO WORLD",
-
-            sgl::Vec2(
-                -120,
-                -10
-            ),
-
-            font,
-
-            pulseTransform
-        );
-
-        // =================================
-        // Debug Console
-        // =================================
+        // Main translucent panel
 
         sgl::drawRect(
             sgl::Vec2(
-                40,
-                720
+                -260,
+                -220
             ),
 
             sgl::Vec2(
                 520,
-                130
+                440
             ),
 
             sgl::Color(
-                0,
-                0,
-                0,
-                180
+                255,
+                255,
+                255,
+                55
             ),
 
-            true
+            true,
+
+            panelTransform
         );
 
-        sgl::drawText(
-            "> Renderer Online\n"
-            "> Font Loaded\n"
-            "> UV Mapping Active\n"
-            "> SGL Ready",
+        // Border glow
+
+        sgl::drawRect(
+            sgl::Vec2(
+                -260,
+                -220
+            ),
 
             sgl::Vec2(
-                60,
-                750
+                520,
+                440
+            ),
+
+            sgl::Color(
+                255,
+                255,
+                255,
+                120
+            ),
+
+            false,
+
+            panelTransform
+        );
+
+        // =================================
+        // Logo Animation
+        // =================================
+
+        float logoScale =
+            1.0f
+            +
+            std::sin(
+                time * 3.0f
+            ) * 0.05f;
+
+        sgl::Mat3 logoTransform =
+            sgl::makeTRS(
+                sgl::Vec2(
+                    800,
+                    250
+                ),
+
+                std::sin(
+                    time
+                ) * 0.04f,
+
+                sgl::Vec2(
+                    logoScale,
+                    logoScale
+                )
+            );
+
+        sgl::drawRect(
+            sgl::Vec2(
+                -120,
+                -120
+            ),
+
+            sgl::Vec2(
+                240,
+                240
+            ),
+
+            logo,
+
+            logoTransform
+        );
+
+        // =================================
+        // Menu Text
+        // =================================
+
+        sgl::drawText(
+            "SIMPLE GRAPHICS LIBRARY",
+
+            sgl::Vec2(
+                520,
+                390
             ),
 
             font
         );
+
+        // =================================
+        // Animated Selection
+        // =================================
+
+        float selectorX =
+            560
+            +
+            std::sin(
+                time * 6.0f
+            ) * 8.0f;
+
+        sgl::drawText(
+            "> START GAME",
+
+            sgl::Vec2(
+                selectorX,
+                470
+            ),
+
+            font
+        );
+
+        sgl::drawText(
+            "  SETTINGS",
+
+            sgl::Vec2(
+                560,
+                520
+            ),
+
+            font
+        );
+
+        sgl::drawText(
+            "  CREDITS",
+
+            sgl::Vec2(
+                560,
+                570
+            ),
+
+            font
+        );
+
+        sgl::drawText(
+            "  EXIT",
+
+            sgl::Vec2(
+                560,
+                620
+            ),
+
+            font
+        );
+
+        // =================================
+        // Footer
+        // =================================
+
+        sgl::drawText(
+            "POWERED BY SGL",
+
+            sgl::Vec2(
+                620,
+                780
+            ),
+
+            font
+        );
+
+        // =================================
+        // Corner Decorations
+        // =================================
+
+        for (int i = 0; i < 4; i++)
+        {
+            float rotation =
+                time
+                +
+                i;
+
+            float x =
+                (i % 2 == 0)
+                ? 120.0f
+                : 1480.0f;
+
+            float y =
+                (i < 2)
+                ? 120.0f
+                : 780.0f;
+
+            sgl::Mat3 decoTransform =
+                sgl::makeTRS(
+                    sgl::Vec2(
+                        x,
+                        y
+                    ),
+
+                    rotation,
+
+                    sgl::Vec2(
+                        1.5f,
+                        1.5f
+                    )
+                );
+
+            sgl::drawRect(
+                sgl::Vec2(
+                    -20,
+                    -20
+                ),
+
+                sgl::Vec2(
+                    40,
+                    40
+                ),
+
+                particle,
+
+                decoTransform
+            );
+        }
 
         // =================================
         // Present
