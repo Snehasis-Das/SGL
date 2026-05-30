@@ -1,6 +1,7 @@
 #pragma once
 
 #include <windows.h>
+#include <sgl/core/color.h>
 #include <cstdint>
 
 namespace sgl
@@ -48,4 +49,6 @@ namespace sgl
         uint8_t b,
         uint8_t a
     );
+
+    Color unpackColor(uint32_t packed);
 }

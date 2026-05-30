@@ -218,45 +218,75 @@ namespace sgl
         const Color& color
     )
     {
-        uint32_t packed = packColor(
-            color.r,
-            color.g,
-            color.b,
-            color.a
-        );
-
-        uint32_t* pixels =
-            (uint32_t*)g_renderer.memory;
-
-        pixels[
-            y * g_renderer.width + x
-        ] = packed;
-    }
-
-    void drawHorizontalLineUnsafe(
-        int x1,
-        int x2,
-        int y,
-        const Color& color
-    )
-    {
-        uint32_t packed = packColor(
-            color.r,
-            color.g,
-            color.b,
-            color.a
-        );
-
-        uint32_t* pixels =
-            (uint32_t*)g_renderer.memory;
-
-        uint32_t* row =
-            pixels + y * g_renderer.width;
-
-        for (int x = x1; x <= x2; x++)
+        if (color.a == 0)
         {
-            row[x] = packed;
+            return;
         }
+
+        uint32_t* pixels =
+            (uint32_t*)g_renderer.memory;
+
+        int index =
+            y * g_renderer.width + x;
+
+        if (color.a == 255)
+        {
+            pixels[index] =
+                packColor(
+                    color.r,
+                    color.g,
+                    color.b,
+                    color.a
+                );
+
+            return;
+        }
+
+        uint32_t dstPacked =
+            pixels[index];
+
+        Color dst =
+            unpackColor(
+                dstPacked
+            );
+
+        float alpha =
+            color.a / 255.0f;
+
+        float invAlpha =
+            1.0f - alpha;
+
+        uint8_t r =
+            (uint8_t)(
+                color.r * alpha
+                +
+                dst.r * invAlpha
+            );
+
+        uint8_t g =
+            (uint8_t)(
+                color.g * alpha
+                +
+                dst.g * invAlpha
+            );
+
+        uint8_t b =
+            (uint8_t)(
+                color.b * alpha
+                +
+                dst.b * invAlpha
+            );
+
+        uint8_t a =
+            255;
+
+        pixels[index] =
+            packColor(
+                r,
+                g,
+                b,
+                a
+            );
     }
 
     void present()

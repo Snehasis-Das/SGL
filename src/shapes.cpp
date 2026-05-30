@@ -176,14 +176,40 @@ namespace sgl
         const Sprite& sprite
     )
     {
+
+        if (
+            y < 0
+            ||
+            y >= getHeight()
+        )
+        {
+            return;
+        }
+
         if (x1 > x2)
         {
             std::swap(x1, x2);
             std::swap(uv1, uv2);
         }
 
-        int dx =
-            x2 - x1;
+        int originalX1 = x1;
+        int originalX2 = x2;
+
+        x1 = sgl::clamp(
+            x1,
+            0,
+            getWidth() - 1
+        );
+
+        x2 = sgl::clamp(
+            x2,
+            0,
+            getWidth() - 1
+        );
+
+        if (x1 > x2) return;
+
+        int dx = originalX2 - originalX1;
 
         if (dx == 0)
         {
@@ -196,7 +222,7 @@ namespace sgl
 
             if (color.a > 0)
             {
-                setPixel(
+                setPixelUnsafe(
                     x1,
                     y,
                     color
@@ -213,7 +239,9 @@ namespace sgl
         )
         {
             float t =
-                (float)(x - x1)
+                (float)(
+                    x - originalX1
+                )
                 /
                 (float)dx;
 
@@ -240,16 +268,9 @@ namespace sgl
                     uv.y
                 );
 
-            // =====================
-            // Alpha Discard
-            // =====================
+            if (color.a == 0) continue;
 
-            if (color.a == 0)
-            {
-                continue;
-            }
-
-            setPixel(
+            setPixelUnsafe(
                 x,
                 y,
                 color

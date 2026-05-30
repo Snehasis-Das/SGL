@@ -37,12 +37,5 @@ namespace sgl
         const Color& color
     );
 
-    void drawHorizontalLineUnsafe(
-        int x1,
-        int x2,
-        int y,
-        const Color& color
-    );
-
     void present();
 }
