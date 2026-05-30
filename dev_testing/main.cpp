@@ -1,7 +1,7 @@
 #include <sgl/core/graphics.h>
 
 #include <sgl/2d/shapes.h>
-#include <sgl/2d/sprite.h>
+#include <sgl/2d/text.h>
 #include <sgl/2d/transform.h>
 
 #include <cmath>
@@ -15,27 +15,37 @@ int main()
     sgl::createWindow(
         1400,
         900,
-        "SGL Alpha Blending Test"
+        "SGL Bitmap Font Test"
     );
 
     // =====================================
-    // Texture
+    // Character Map
+    // MUST match atlas order exactly
     // =====================================
 
-    sgl::Sprite battleground(
-        "C:/Users/sneha/Desktop/MyDocuments/Pictures/battleground_uv.png"
+    std::string characterMap =
+        " !\"#$%&'()*+,-./"
+        "0123456789:;<=>?"
+        "@ABCDEFGHIJKLMNO"
+        "PQRSTUVWXYZ[\\]^_"
+        "`abcdefghijklmno"
+        "pqrstuvwxyz{|}~";
+
+    // =====================================
+    // Load Font
+    // =====================================
+
+    sgl::BitmapFont font(
+        "C:/Users/sneha/Desktop/MyDocuments/Pictures/font_atlas.png",
+        20,
+        20,
+        characterMap
     );
 
-    if (!battleground.isValid())
+    if (!font.isValid())
     {
         return -1;
     }
-
-    // =====================================
-    // Animation
-    // =====================================
-
-    float time = 0.0f;
 
     // =====================================
     // Main Loop
@@ -45,7 +55,8 @@ int main()
     {
         sgl::processEvents();
 
-        time += 0.01f;
+        float time =
+            sgl::getTime();
 
         // =================================
         // Background
@@ -77,9 +88,9 @@ int main()
                 ),
 
                 sgl::Color(
-                    40,
-                    40,
-                    50
+                    35,
+                    35,
+                    45
                 )
             );
         }
@@ -98,228 +109,220 @@ int main()
                 ),
 
                 sgl::Color(
-                    40,
-                    40,
-                    50
+                    35,
+                    35,
+                    45
                 )
             );
         }
 
         // =================================
-        // Opaque Background Texture
+        // Normal Text
         // =================================
 
-        sgl::Mat3 bgTransform =
-            sgl::makeTRS(
-                sgl::Vec2(
-                    220,
-                    120
-                ),
-
-                0.0f,
-
-                sgl::Vec2(
-                    1.0f,
-                    1.0f
-                )
-            );
-
-        sgl::drawRect(
-            sgl::Vec2(
-                0,
-                0
-            ),
+        sgl::drawText(
+            "Simple Graphics Library",
 
             sgl::Vec2(
-                512,
-                512
-            ),
-
-            battleground,
-
-            bgTransform
-        );
-
-        // =================================
-        // Semi Transparent Red Overlay
-        // =================================
-
-        sgl::drawRect(
-            sgl::Vec2(
-                300,
-                180
-            ),
-
-            sgl::Vec2(
-                350,
-                220
-            ),
-
-            sgl::Color(
-                255,
-                60,
-                60,
-                120
-            ),
-
-            true
-        );
-
-        // =================================
-        // Semi Transparent Blue Overlay
-        // =================================
-
-        sgl::drawCircle(
-            sgl::Vec2(
-                620,
-                420
-            ),
-
-            140,
-
-            sgl::Color(
                 80,
-                120,
-                255,
-                120
+                80
             ),
 
-            true
+            font
+        );
+
+        sgl::drawText(
+            "Bitmap Font Rendering",
+
+            sgl::Vec2(
+                80,
+                130
+            ),
+
+            font
         );
 
         // =================================
-        // Pulsing Transparent Triangle
+        // Multiline
         // =================================
 
-        float pulseAlpha =
-            (
-                std::sin(
-                    time * 3.0f
-                ) * 0.5f
-                +
-                0.5f
-            ) * 255.0f;
+        sgl::drawText(
+            "Sprites\n"
+            "Transforms\n"
+            "Alpha Blending\n"
+            "Text Rendering",
 
-        sgl::Mat3 triTransform =
+            sgl::Vec2(
+                80,
+                230
+            ),
+
+            font
+        );
+
+        // =================================
+        // Rotating Text
+        // =================================
+
+        sgl::Mat3 rotateTransform =
             sgl::makeTRS(
                 sgl::Vec2(
-                    1000,
-                    300
+                    700,
+                    450
                 ),
 
                 time,
 
                 sgl::Vec2(
-                    1.0f,
-                    1.0f
+                    2.0f,
+                    2.0f
                 )
             );
 
-        sgl::drawTriangle(
-            sgl::Vec2(
-                -120,
-                -100
-            ),
+        sgl::drawText(
+            "ROTATING TEXT",
 
             sgl::Vec2(
-                120,
-                -100
+                -140,
+                -10
             ),
 
-            sgl::Vec2(
-                0,
-                140
-            ),
+            font,
 
-            sgl::Color(
-                255,
-                220,
-                80,
-                (uint8_t)pulseAlpha
-            ),
-
-            true,
-
-            triTransform
+            rotateTransform
         );
 
         // =================================
-        // Transparent Textured Rectangle
+        // Orbiting Labels
         // =================================
 
-        float texAlpha =
-            (
-                std::sin(
-                    time * 2.0f
-                ) * 0.5f
+        for (int i = 0; i < 8; i++)
+        {
+            float angle =
+                time
                 +
-                0.5f
-            ) * 255.0f;
+                i * 0.8f;
+
+            float px =
+                700
+                +
+                std::cos(angle)
+                * 250.0f;
+
+            float py =
+                450
+                +
+                std::sin(angle)
+                * 250.0f;
+
+            sgl::Mat3 orbitTransform =
+                sgl::makeTRS(
+                    sgl::Vec2(
+                        px,
+                        py
+                    ),
+
+                    angle,
+
+                    sgl::Vec2(
+                        1.0f,
+                        1.0f
+                    )
+                );
+
+            sgl::drawText(
+                "SGL",
+
+                sgl::Vec2(
+                    -30,
+                    -10
+                ),
+
+                font,
+
+                orbitTransform
+            );
+        }
+
+        // =================================
+        // Pulsing Text
+        // =================================
+
+        float scale =
+            1.5f
+            +
+            std::sin(
+                time * 3.0f
+            ) * 0.5f;
+
+        sgl::Mat3 pulseTransform =
+            sgl::makeTRS(
+                sgl::Vec2(
+                    980,
+                    700
+                ),
+
+                std::sin(
+                    time
+                ) * 0.2f,
+
+                sgl::Vec2(
+                    scale,
+                    scale
+                )
+            );
+
+        sgl::drawText(
+            "HELLO WORLD",
+
+            sgl::Vec2(
+                -120,
+                -10
+            ),
+
+            font,
+
+            pulseTransform
+        );
+
+        // =================================
+        // Debug Console
+        // =================================
 
         sgl::drawRect(
             sgl::Vec2(
-                820,
-                520
+                40,
+                720
             ),
 
             sgl::Vec2(
-                350,
-                220
+                520,
+                130
             ),
 
-            battleground,
+            sgl::Color(
+                0,
+                0,
+                0,
+                180
+            ),
 
-            sgl::makeTRS(
-                sgl::Vec2(
-                    0,
-                    0
-                ),
-
-                time * 0.3f,
-
-                sgl::Vec2(
-                    1.0f,
-                    1.0f
-                )
-            )
+            true
         );
 
-        // =================================
-        // Alpha Blended White Fog
-        // =================================
+        sgl::drawText(
+            "> Renderer Online\n"
+            "> Font Loaded\n"
+            "> UV Mapping Active\n"
+            "> SGL Ready",
 
-        for (int i = 0; i < 12; i++)
-        {
-            float x =
-                120.0f +
-                i * 100.0f;
+            sgl::Vec2(
+                60,
+                750
+            ),
 
-            float y =
-                700.0f +
-                std::sin(
-                    time * 2.0f
-                    +
-                    i
-                ) * 30.0f;
-
-            sgl::drawCircle(
-                sgl::Vec2(
-                    x,
-                    y
-                ),
-
-                70,
-
-                sgl::Color(
-                    255,
-                    255,
-                    255,
-                    40
-                ),
-
-                true
-            );
-        }
+            font
+        );
 
         // =================================
         // Present
