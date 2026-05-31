@@ -6,6 +6,7 @@
 
 #include <string>
 #include <vector>
+#include <unordered_map>
 
 #include "sgl/core/color.h"
 
@@ -53,6 +54,15 @@ namespace sgl
         int getChannels() const;
 
         bool isValid() const;
+
+        static Sprite createFromArray(
+            const std::vector<std::vector<int>>& data,
+
+            const std::unordered_map<
+                int,
+                Color
+            >& colorMap
+        );
 
     private:
 

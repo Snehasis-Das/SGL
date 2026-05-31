@@ -152,4 +152,95 @@ namespace sgl
         return
             !m_pixels.empty();
     }
+
+    Sprite Sprite::createFromArray(
+        const std::vector<std::vector<int>>& data,
+
+        const std::unordered_map<
+            int,
+            Color
+        >& colorMap
+    )
+    {
+        Sprite sprite;
+
+        if (data.empty())
+        {
+            return sprite;
+        }
+
+        if (data[0].empty())
+        {
+            return sprite;
+        }
+
+        int height =
+            (int)data.size();
+
+        int width =
+            (int)data[0].size();
+
+        sprite.m_width =
+            width;
+
+        sprite.m_height =
+            height;
+
+        sprite.m_channels =
+            4;
+
+        sprite.m_pixels.resize(
+            width * height * 4
+        );
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int value =
+                    data[y][x];
+
+                Color color;
+
+                auto it =
+                    colorMap.find(value);
+
+                if (
+                    it != colorMap.end()
+                )
+                {
+                    color =
+                        it->second;
+                }
+                else
+                {
+                    color =
+                        Color(
+                            255,
+                            0,
+                            255
+                        );
+                }
+
+                int index =
+                    (
+                        y * width + x
+                    ) * 4;
+
+                sprite.m_pixels[index + 0] =
+                    color.r;
+
+                sprite.m_pixels[index + 1] =
+                    color.g;
+
+                sprite.m_pixels[index + 2] =
+                    color.b;
+
+                sprite.m_pixels[index + 3] =
+                    color.a;
+            }
+        }
+
+        return sprite;
+    }
 }
