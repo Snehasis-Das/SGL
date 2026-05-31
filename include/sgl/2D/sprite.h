@@ -19,8 +19,8 @@ namespace sgl
         // ====================================
         // Constructors
         // ====================================
-
         Sprite();
+        Sprite(int width, int height, int channels);
 
         explicit Sprite(
             const std::string& filepath
@@ -43,15 +43,23 @@ namespace sgl
             int y
         ) const;
 
+        bool setPixel(
+            int x,
+            int y,
+            Color color
+        );
+
         // ====================================
         // Info
         // ====================================
 
         int getWidth() const;
-
         int getHeight() const;
-
         int getChannels() const;
+
+        void setWidth(int value);
+        void setHeight(int value);
+        void setChannels(int value);
 
         bool isValid() const;
 

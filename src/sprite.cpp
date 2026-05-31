@@ -17,13 +17,20 @@ namespace sgl
     // Constructors
     // ========================================
 
-    Sprite::Sprite()
-        :
+    Sprite::Sprite() :
         m_width(0),
         m_height(0),
         m_channels(0)
     {
+    }
 
+    Sprite::Sprite(int width, int height, int channels)
+        :
+        m_width(width),
+        m_height(height),
+        m_channels(channels)
+    {
+        m_pixels.resize(width*height*channels);
     }
 
     Sprite::Sprite(
@@ -128,6 +135,45 @@ namespace sgl
         );
     }
 
+    bool Sprite::setPixel(
+        int x,
+        int y,
+        Color color
+    )
+    {
+        if (
+            x < 0
+            ||
+            x >= m_width
+            ||
+            y < 0
+            ||
+            y >= m_height
+        )
+        {
+            return false;
+        }
+
+        int index =
+            (
+                y * m_width + x
+            ) * 4;
+
+        m_pixels[index + 0] =
+            color.r;
+
+        m_pixels[index + 1] =
+            color.g;
+
+        m_pixels[index + 2] =
+            color.b;
+
+        m_pixels[index + 3] =
+            color.a;
+
+        return true;
+    }
+
     // ========================================
     // Getters
     // ========================================
@@ -145,6 +191,17 @@ namespace sgl
     int Sprite::getChannels() const
     {
         return m_channels;
+    }
+
+    void Sprite::setWidth(int value)
+    {
+        m_width =  value;
+    }
+    void Sprite::setHeight(int value) {
+        m_height = value;
+    }
+    void Sprite::setChannels(int value) {
+        m_channels = value;
     }
 
     bool Sprite::isValid() const
