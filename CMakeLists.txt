@@ -13,6 +13,7 @@ target_include_directories(sgl PUBLIC include)
 target_link_libraries(sgl PRIVATE
     user32
     gdi32
+    xaudio2
 )
 
 add_subdirectory(dev_testing)
