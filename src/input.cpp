@@ -1,5 +1,6 @@
 #include "internal.h"
 #include <sgl/input/keyboard.h>
+#include <sgl/input/mouse.h>
 
 namespace sgl
 {

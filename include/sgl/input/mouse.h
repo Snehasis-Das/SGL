@@ -2,13 +2,20 @@
 
 namespace sgl
 {
+    enum class MouseButton
+    {
+        LEFT = 0,
+        RIGHT,
+        MIDDLE
+    };
+
     int mouseX();
 
     int mouseY();
 
-    bool isMouseDown(int button);
+    bool isMouseDown(MouseButton button);
 
-    bool isMousePressed(int button);
+    bool isMousePressed(MouseButton button);
 
-    bool isMouseReleased(int button);
+    bool isMouseReleased(MouseButton button);
 }

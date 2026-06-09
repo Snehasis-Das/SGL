@@ -41,13 +41,6 @@ namespace sgl
         DOWN  = 0x28
     };
 
-    enum class MouseButton
-    {
-        LEFT = 0,
-        RIGHT,
-        MIDDLE
-    };
-
     bool isKeyDown(Key key);
 
     bool isKeyPressed(Key key);
